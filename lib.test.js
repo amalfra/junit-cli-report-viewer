@@ -1,5 +1,7 @@
 import assert from 'assert';
+import logSymbols from 'log-symbols';
 import { red, green, blue, bold } from 'colorette';
+import { EOL } from 'os';
 
 import * as lib from './lib.js';
 
@@ -138,6 +140,48 @@ describe('lib', () => {
         };
         const expected = ` ${test.expectedPrefix} ${test.summary.name} (${test.summary.time})`;
         assert.deepEqual(lib.generateTestsuiteSummary(testSuite), expected);
+      });
+    }
+  });
+
+  describe('generateTestsuiteResult()', () => {
+    const tests = [
+      {
+        title: 'should display test cases without failure or error as passed',
+        testcase: {},
+        expected: `   ${logSymbols.success} case (0.1)`,
+      },
+      {
+        title: 'should display test cases with a failure as failed',
+        testcase: { failure: [{ $: { message: 'failure message' } }] },
+        expected: `   ${logSymbols.error} case (0.1)${EOL}\tfailure message`,
+      },
+      {
+        title: 'should display test cases with an error as failed',
+        testcase: { error: [{ $: { message: 'error message' } }] },
+        expected: `   ${logSymbols.error} case (0.1)${EOL}\terror message`,
+      },
+      {
+        title: 'should display error text when error has no message',
+        testcase: { error: [{ $: { type: 'Error' }, _: 'error text' }] },
+        expected: `   ${logSymbols.error} case (0.1)${EOL}\terror text`,
+      },
+      {
+        title: 'should display both messages when test case has a failure and an error',
+        testcase: {
+          failure: [{ $: { message: 'failure message' } }],
+          error: [{ $: { message: 'error message' } }],
+        },
+        expected: `   ${logSymbols.error} case (0.1)${EOL}\tfailure message${EOL}\terror message`,
+      },
+    ];
+
+    for (const test of tests) {
+      it(test.title, () => {
+        const testSuite = {
+          testcase: [{ $: { name: 'case', time: '0.1' }, ...test.testcase }],
+        };
+        assert.deepEqual(lib.generateTestsuiteResult(testSuite), test.expected);
       });
     }
   });
