@@ -49,7 +49,7 @@ const isTestsuiteSkipped = (summary) => {
 };
 
 const isTestcaseSuccess = (testcase) => {
-  return testcase.failure === undefined && testcase.skipped === undefined;
+  return !isTestcaseFailure(testcase) && testcase.skipped === undefined;
 };
 
 const isTestcaseSkipped = (testcase) => {
@@ -57,7 +57,7 @@ const isTestcaseSkipped = (testcase) => {
 };
 
 const isTestcaseFailure = (testcase) => {
-  return testcase.failure !== undefined;
+  return testcase.failure !== undefined || testcase.error !== undefined;
 };
 
 const generateTestcaseResult = (testcase) => {
@@ -73,14 +73,9 @@ const generateTestcaseResult = (testcase) => {
   resultParagraph += ` (${testcase.$.time})`;
 
   if (isTestcaseFailure(testcase)) {
-    let errorLines = '';
-    if (testcase.failure.join) {
-      errorLines = testcase.failure.map(f => f['$'] && f['$'].message ? f['$'].message : f['_'])
-        .join(EOL).split(EOL).join(EOL + '\t');
-    } else {
-      errorLines = testcase.failure['$'] && testcase.failure['$'].message ?
-        testcase.failure['$'].message : testcase.failure['_'];
-    }
+    const errorLines = [].concat(testcase.failure || [], testcase.error || [])
+      .map(f => f['$'] && f['$'].message ? f['$'].message : f['_'])
+      .join(EOL).split(EOL).join(EOL + '\t');
 
     resultParagraph += EOL + '\t' + errorLines;
   }
