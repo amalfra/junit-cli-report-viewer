@@ -126,8 +126,8 @@ export const generateTestsuiteLogs = (suiteResult) => {
 
     const outLogs = testscases.map(testcase => formatLogLine(testcase['system-out'])).filter(a => a);
     if (outLogs.length) {
-      if (!result[result.length - 1].endsWith('\n')) {
-        result.push('\n');
+      if (result.length && !result[result.length - 1].endsWith('\n')) {
+        result.push(EOL);
       }
       result.push(`   ${logSymbols.info} Standard Log output:`, EOL, '\t', ...outLogs);
     }

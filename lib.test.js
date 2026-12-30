@@ -1,4 +1,6 @@
 import assert from 'assert';
+import { EOL } from 'os';
+import logSymbols from 'log-symbols';
 import { red, green, blue, bold } from 'colorette';
 
 import * as lib from './lib.js';
@@ -141,4 +143,49 @@ describe('lib', () => {
       });
     }
   });
+  describe('generateTestsuiteLogs()', () => {
+    const stdoutHeader = `   ${logSymbols.info} Standard Log output:`;
+    const stderrHeader = `   ${logSymbols.info} Error Log output:`;
+
+    it('should display standard output without error output', () => {
+      const suite = { testcase: [{ 'system-out': ['first' + EOL + 'second'] }] };
+      assert.equal(lib.generateTestsuiteLogs(suite),
+        stdoutHeader + EOL + '\tfirst' + EOL + '\tsecond');
+    });
+
+    it('should display error output without standard output', () => {
+      const suite = { testcase: [{ 'system-err': ['error'] }] };
+      assert.equal(lib.generateTestsuiteLogs(suite), stderrHeader + EOL + '\terror');
+    });
+
+    it('should separate error and standard output', () => {
+      const suite = {
+        testcase: [{ 'system-err': ['error'], 'system-out': ['output'] }],
+      };
+      assert.equal(lib.generateTestsuiteLogs(suite),
+        stderrHeader + EOL + '\terror' + EOL + stdoutHeader + EOL + '\toutput');
+    });
+
+    it('should not add a blank line when error output already ends in a newline', () => {
+      const suite = {
+        testcase: [{ 'system-err': 'error' + EOL, 'system-out': ['output'] }],
+      };
+      assert.equal(lib.generateTestsuiteLogs(suite),
+        stderrHeader + EOL + '\terror' + EOL + stdoutHeader + EOL + '\toutput');
+    });
+
+    it('should preserve an existing LF separator regardless of the platform EOL', () => {
+      const suite = {
+        testcase: [{ 'system-err': 'error\n', 'system-out': ['output'] }],
+      };
+      assert.equal(lib.generateTestsuiteLogs(suite),
+        stderrHeader + EOL + '\terror\n' + stdoutHeader + EOL + '\toutput');
+    });
+
+    it('should return an empty string without logs', () => {
+      assert.equal(lib.generateTestsuiteLogs({}), '');
+      assert.equal(lib.generateTestsuiteLogs({ testcase: [{}] }), '');
+    });
+  });
+
 });
