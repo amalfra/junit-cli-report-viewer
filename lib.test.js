@@ -143,6 +143,7 @@ describe('lib', () => {
       });
     }
   });
+
   describe('generateTestsuiteLogs()', () => {
     const stdoutHeader = `   ${logSymbols.info} Standard Log output:`;
     const stderrHeader = `   ${logSymbols.info} Error Log output:`;
@@ -187,5 +188,4 @@ describe('lib', () => {
       assert.equal(lib.generateTestsuiteLogs({ testcase: [{}] }), '');
     });
   });
-
 });
